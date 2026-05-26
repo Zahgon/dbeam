@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.beam;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,69 +42,28 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BeamHelper {
-  private static Logger LOGGER = LoggerFactory.getLogger(BeamHelper.class);
 
-  public static PipelineResult waitUntilDone(
-      final PipelineResult result, final Duration exportTimeout) {
-    // terminal state might be null, such as:
-    // {{ @link org.apache.beam.runners.dataflow.DataflowPipelineJob.waitUntilFinish }}
-    @Nullable
-    final PipelineResult.State terminalState =
-        result.waitUntilFinish(org.joda.time.Duration.millis(exportTimeout.toMillis()));
-    if (terminalState == null || !terminalState.isTerminal()) {
-      try {
-        result.cancel();
-      } catch (IOException e) {
-        throw new Pipeline.PipelineExecutionException(
-            new Exception(
-                String.format(
-                    "Job exceeded timeout of %s, but was not possible to cancel, "
-                        + "finished with terminalState %s",
-                    exportTimeout.toString(), terminalState),
-                e));
-      }
-      throw new Pipeline.PipelineExecutionException(
-          new Exception("Job cancelled after exceeding timeout " + exportTimeout.toString()));
+    private static Logger LOGGER = LoggerFactory.getLogger(BeamHelper.class);
+
+    public static PipelineResult waitUntilDone(final PipelineResult result, final Duration exportTimeout) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (!terminalState.equals(PipelineResult.State.DONE)) {
-      throw new Pipeline.PipelineExecutionException(
-          new Exception("Job finished with terminalState " + terminalState.toString()));
+
+    public static void writeToFile(final String filename, final ByteBuffer contents) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  public static void writeToFile(final String filename, final ByteBuffer contents)
-      throws IOException {
-    final ResourceId resourceId = FileSystems.matchNewResource(filename, false);
-    try (WritableByteChannel out = FileSystems.create(resourceId, MimeTypes.TEXT)) {
-      out.write(contents);
+    public static void saveStringOnSubPath(final String path, final String subPath, final String contents) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static void saveStringOnSubPath(
-      final String path, final String subPath, final String contents) throws IOException {
-    final String filename = path.replaceAll("/+$", "") + subPath;
-    writeToFile(filename, ByteBuffer.wrap(contents.getBytes(Charset.defaultCharset())));
-  }
+    private static ObjectMapper MAPPER = new ObjectMapper();
 
-  private static ObjectMapper MAPPER = new ObjectMapper();
-
-  public static void saveMetrics(final Map<String, Long> metrics, final String output) {
-    try {
-      String metricsJson = MAPPER.writeValueAsString(metrics);
-      LOGGER.info("Saving metrics: {}", metricsJson);
-      saveStringOnSubPath(output, "/_METRICS.json", metricsJson);
-      // for backwards compatibility
-      saveStringOnSubPath(output, "/_SERVICE_METRICS.json", metricsJson);
-    } catch (IOException exception) {
-      // only log failures here, avoid to fail export at the end
-      LOGGER.error("Failed to save metrics", exception);
+    public static void saveMetrics(final Map<String, Long> metrics, final String output) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static String readFromFile(final String fileSpec) throws IOException {
-    final MatchResult.Metadata m = FileSystems.matchSingleFileSpec(fileSpec);
-    final InputStream inputStream = Channels.newInputStream(FileSystems.open(m.resourceId()));
-    return CharStreams.toString(new InputStreamReader(inputStream, Charsets.UTF_8));
-  }
+    public static String readFromFile(final String fileSpec) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,25 +17,20 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.options;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class ArrayHandlingMode {
-  public static final String Bytes = "bytes";
-  public static final String TypedMetaFromFirstRow = "typed_first_row";
-  public static final String TypedMetaPostgres = "typed_postgres";
 
-  public static String validateValue(String value) {
-    List<String> possibleValues = Arrays.asList(Bytes, TypedMetaFromFirstRow, TypedMetaPostgres);
-    if (value == null || !possibleValues.contains(value)) {
-      throw new RuntimeException(
-          String.format("Invalid value '%s' for array handling mode. Allowed values: %s",
-              value, possibleValues));
+    public static final String Bytes = "bytes";
+
+    public static final String TypedMetaFromFirstRow = "typed_first_row";
+
+    public static final String TypedMetaPostgres = "typed_postgres";
+
+    public static String validateValue(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return value;
-  }
 }

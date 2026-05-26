@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.args;
 
 import com.google.auto.value.AutoValue;
@@ -29,64 +28,55 @@ import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** A POJO describing a how to create a JDBC {@link Connection}. */
+/**
+ * A POJO describing a how to create a JDBC {@link Connection}.
+ */
 @AutoValue
 public abstract class JdbcConnectionArgs implements Serializable {
 
-  private static final long serialVersionUID = 280458166508L;
+    private static final long serialVersionUID = 280458166508L;
 
-  private static Logger LOGGER = LoggerFactory.getLogger(JdbcConnectionArgs.class);
+    private static Logger LOGGER = LoggerFactory.getLogger(JdbcConnectionArgs.class);
 
-  public abstract String driverClassName();
+    public abstract String driverClassName();
 
-  public abstract String url();
+    public abstract String url();
 
-  @Nullable
-  abstract String username();
+    @Nullable
+    abstract String username();
 
-  @Nullable
-  abstract String password();
+    @Nullable
+    abstract String password();
 
-  abstract Builder builder();
+    abstract Builder builder();
 
-  @AutoValue.Builder
-  abstract static class Builder {
+    @AutoValue.Builder
+    abstract static class Builder {
 
-    abstract Builder setDriverClassName(String driverClassName);
+        abstract Builder setDriverClassName(String driverClassName);
 
-    abstract Builder setUrl(String url);
+        abstract Builder setUrl(String url);
 
-    abstract Builder setUsername(String username);
+        abstract Builder setUsername(String username);
 
-    abstract Builder setPassword(String password);
+        abstract Builder setPassword(String password);
 
-    abstract JdbcConnectionArgs build();
-  }
+        abstract JdbcConnectionArgs build();
+    }
 
-  public static JdbcConnectionArgs create(final String url) throws ClassNotFoundException {
-    Preconditions.checkArgument(
-        url != null,
-        "DataSourceConfiguration.create(driverClassName, url) called " + "with null url");
-    final String driverClassName = JdbcConnectionUtil.getDriverClass(url);
-    return new AutoValue_JdbcConnectionArgs.Builder()
-        .setDriverClassName(driverClassName)
-        .setUrl(url)
-        .build();
-  }
+    public static JdbcConnectionArgs create(final String url) throws ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public JdbcConnectionArgs withUsername(final String username) {
-    return builder().setUsername(username).build();
-  }
+    public JdbcConnectionArgs withUsername(final String username) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public JdbcConnectionArgs withPassword(final String password) {
-    return builder().setPassword(password).build();
-  }
+    public JdbcConnectionArgs withPassword(final String password) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Connection createConnection() throws Exception {
-    Class.forName(driverClassName());
-    LOGGER.info("Creating JDBC connection to {} with user {}", url(), username());
-    final Connection connection = DriverManager.getConnection(url(), username(), password());
-    connection.setAutoCommit(false);
-    return connection;
-  }
+    public Connection createConnection() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

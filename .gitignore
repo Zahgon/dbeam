@@ -7,3 +7,8 @@ target
 e2e/results/*
 *.iml
 .java-version
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

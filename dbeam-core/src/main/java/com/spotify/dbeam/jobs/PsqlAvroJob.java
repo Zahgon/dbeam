@@ -17,37 +17,26 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.jobs;
 
 import java.io.IOException;
 
 public class PsqlAvroJob {
 
-  private final JdbcAvroJob job;
-  private final PsqlReplicationCheck psqlReplicationCheck;
+    private final JdbcAvroJob job;
 
-  public PsqlAvroJob(final JdbcAvroJob job, final PsqlReplicationCheck psqlReplicationCheck) {
-    this.job = job;
-    this.psqlReplicationCheck = psqlReplicationCheck;
-  }
+    private final PsqlReplicationCheck psqlReplicationCheck;
 
-  public static PsqlAvroJob create(final String[] cmdLineArgs)
-      throws IOException, ClassNotFoundException {
-    final JdbcAvroJob job = JdbcAvroJob.create(cmdLineArgs);
-    PsqlReplicationCheck.validateOptions(job.getJdbcExportArgs());
-    final PsqlReplicationCheck psqlReplicationCheck =
-        PsqlReplicationCheck.create(job.getJdbcExportArgs());
-    return new PsqlAvroJob(job, psqlReplicationCheck);
-  }
-
-  public static void main(String[] cmdLineArgs) {
-    try {
-      final PsqlAvroJob psqlAvroJob = create(cmdLineArgs);
-      psqlAvroJob.psqlReplicationCheck.checkReplication();
-      psqlAvroJob.job.runExport();
-    } catch (Exception e) {
-      ExceptionHandling.handleException(e);
+    public PsqlAvroJob(final JdbcAvroJob job, final PsqlReplicationCheck psqlReplicationCheck) {
+        this.job = job;
+        this.psqlReplicationCheck = psqlReplicationCheck;
     }
-  }
+
+    public static PsqlAvroJob create(final String[] cmdLineArgs) throws IOException, ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void main(String[] cmdLineArgs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

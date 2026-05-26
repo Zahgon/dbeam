@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.args;
 
 import com.google.auto.value.AutoValue;
@@ -31,82 +30,56 @@ import org.apache.avro.Schema;
 @AutoValue
 public abstract class JdbcExportArgs implements Serializable {
 
-  private static final long serialVersionUID = 10595393104L;
+    private static final long serialVersionUID = 10595393104L;
 
-  public abstract JdbcAvroArgs jdbcAvroOptions();
+    public abstract JdbcAvroArgs jdbcAvroOptions();
 
-  public abstract QueryBuilderArgs queryBuilderArgs();
+    public abstract QueryBuilderArgs queryBuilderArgs();
 
-  public abstract String avroSchemaNamespace();
+    public abstract String avroSchemaNamespace();
 
-  public abstract Optional<String> avroSchemaName();
+    public abstract Optional<String> avroSchemaName();
 
-  public abstract Optional<String> avroDoc();
+    public abstract Optional<String> avroDoc();
 
-  public abstract Boolean useAvroLogicalTypes();
+    public abstract Boolean useAvroLogicalTypes();
 
-  public abstract Duration exportTimeout();
+    public abstract Duration exportTimeout();
 
-  public abstract Optional<Schema> inputAvroSchema();
+    public abstract Optional<Schema> inputAvroSchema();
 
-  @AutoValue.Builder
-  abstract static class Builder {
+    @AutoValue.Builder
+    abstract static class Builder {
 
-    abstract Builder setJdbcAvroOptions(JdbcAvroArgs jdbcAvroArgs);
+        abstract Builder setJdbcAvroOptions(JdbcAvroArgs jdbcAvroArgs);
 
-    abstract Builder setQueryBuilderArgs(QueryBuilderArgs queryBuilderArgs);
+        abstract Builder setQueryBuilderArgs(QueryBuilderArgs queryBuilderArgs);
 
-    abstract Builder setAvroSchemaNamespace(String avroSchemaNamespace);
+        abstract Builder setAvroSchemaNamespace(String avroSchemaNamespace);
 
-    abstract Builder setAvroSchemaName(Optional<String> avroSchemaName);
+        abstract Builder setAvroSchemaName(Optional<String> avroSchemaName);
 
-    abstract Builder setAvroDoc(Optional<String> avroDoc);
+        abstract Builder setAvroDoc(Optional<String> avroDoc);
 
-    abstract Builder setUseAvroLogicalTypes(Boolean useAvroLogicalTypes);
+        abstract Builder setUseAvroLogicalTypes(Boolean useAvroLogicalTypes);
 
-    abstract Builder setExportTimeout(Duration exportTimeout);
+        abstract Builder setExportTimeout(Duration exportTimeout);
 
-    abstract Builder setInputAvroSchema(Optional<Schema> inputAvroSchema);
+        abstract Builder setInputAvroSchema(Optional<Schema> inputAvroSchema);
 
-    abstract JdbcExportArgs build();
-  }
+        abstract JdbcExportArgs build();
+    }
 
-  @VisibleForTesting
-  static JdbcExportArgs create(
-      final JdbcAvroArgs jdbcAvroArgs, final QueryBuilderArgs queryBuilderArgs) {
-    return create(
-        jdbcAvroArgs,
-        queryBuilderArgs,
-        "dbeam_generated",
-        Optional.empty(),
-        Optional.empty(),
-        false,
-        Duration.ofDays(7),
-        Optional.empty());
-  }
+    @VisibleForTesting
+    static JdbcExportArgs create(final JdbcAvroArgs jdbcAvroArgs, final QueryBuilderArgs queryBuilderArgs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static JdbcExportArgs create(
-      final JdbcAvroArgs jdbcAvroArgs,
-      final QueryBuilderArgs queryBuilderArgs,
-      final String avroSchemaNamespace,
-      final Optional<String> avroSchemaName,
-      final Optional<String> avroDoc,
-      final Boolean useAvroLogicalTypes,
-      final Duration exportTimeout,
-      final Optional<Schema> inputAvroSchema) {
-    return new AutoValue_JdbcExportArgs.Builder()
-        .setJdbcAvroOptions(jdbcAvroArgs)
-        .setQueryBuilderArgs(queryBuilderArgs)
-        .setAvroSchemaNamespace(avroSchemaNamespace)
-        .setAvroSchemaName(avroSchemaName)
-        .setAvroDoc(avroDoc)
-        .setUseAvroLogicalTypes(useAvroLogicalTypes)
-        .setExportTimeout(exportTimeout)
-        .setInputAvroSchema(inputAvroSchema)
-        .build();
-  }
+    public static JdbcExportArgs create(final JdbcAvroArgs jdbcAvroArgs, final QueryBuilderArgs queryBuilderArgs, final String avroSchemaNamespace, final Optional<String> avroSchemaName, final Optional<String> avroDoc, final Boolean useAvroLogicalTypes, final Duration exportTimeout, final Optional<Schema> inputAvroSchema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Connection createConnection() throws Exception {
-    return this.jdbcAvroOptions().jdbcConnectionConfiguration().createConnection();
-  }
+    public Connection createConnection() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

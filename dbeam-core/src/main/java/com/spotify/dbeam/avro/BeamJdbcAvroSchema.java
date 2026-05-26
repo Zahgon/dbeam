@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.avro;
 
 import com.spotify.dbeam.args.JdbcExportArgs;
@@ -42,73 +41,32 @@ import org.slf4j.LoggerFactory;
 
 public class BeamJdbcAvroSchema {
 
-  private static Logger LOGGER = LoggerFactory.getLogger(BeamJdbcAvroSchema.class);
+    private static Logger LOGGER = LoggerFactory.getLogger(BeamJdbcAvroSchema.class);
 
-  /**
-   * Generate Avro schema by reading one row. Expose Beam metrics via a Beam PTransform.
-   *
-   * @param pipeline Beam SDK pipeline, to expose metrics
-   * @param args JdbcExportArgs with DBeam configuration
-   * @param connection JDBC connection to query input schema
-   * @return Avro schema based on configuration
-   * @throws Exception in case of failure to query database
-   */
-  public static Schema createSchema(
-      final Pipeline pipeline, final JdbcExportArgs args, final Connection connection)
-      throws Exception {
-    final long startTime = System.nanoTime();
-    final Schema generatedSchema = generateAvroSchema(args, connection);
-    final long elapsedTimeSchema = (System.nanoTime() - startTime) / 1000000;
-    LOGGER.info("Elapsed time to schema {} seconds", elapsedTimeSchema / 1000.0);
-
-    final Counter cnt =
-        Metrics.counter(BeamJdbcAvroSchema.class.getCanonicalName(), "schemaElapsedTimeMs");
-    pipeline
-        .apply(
-            "ExposeSchemaCountersSeed",
-            Create.of(Collections.singletonList(0)).withType(TypeDescriptors.integers()))
-        .apply(
-            "ExposeSchemaCounters",
-            MapElements.into(TypeDescriptors.integers())
-                .via(
-                    v -> {
-                      cnt.inc(elapsedTimeSchema);
-                      return v;
-                    }));
-    return generatedSchema;
-  }
-
-  private static Schema generateAvroSchema(final JdbcExportArgs args, final Connection connection)
-      throws SQLException {
-    final String dbUrl = connection.getMetaData().getURL();
-    final String avroDoc =
-        args.avroDoc()
-            .orElseGet(() -> String.format("Generate schema from JDBC ResultSet from %s", dbUrl));
-    return JdbcAvroSchema.createSchemaByReadingOneRow(
-        connection,
-        args.queryBuilderArgs(),
-        args.avroSchemaNamespace(),
-        args.avroSchemaName(),
-        avroDoc,
-        args.useAvroLogicalTypes(),
-        args.jdbcAvroOptions().arrayMode(),
-        args.jdbcAvroOptions().nullableArrayItems());
-  }
-
-  public static Optional<Schema> parseOptionalInputAvroSchemaFile(final String filename)
-      throws IOException {
-
-    if (filename == null || filename.isEmpty()) {
-      return Optional.empty();
+    /**
+     * Generate Avro schema by reading one row. Expose Beam metrics via a Beam PTransform.
+     *
+     * @param pipeline Beam SDK pipeline, to expose metrics
+     * @param args JdbcExportArgs with DBeam configuration
+     * @param connection JDBC connection to query input schema
+     * @return Avro schema based on configuration
+     * @throws Exception in case of failure to query database
+     */
+    public static Schema createSchema(final Pipeline pipeline, final JdbcExportArgs args, final Connection connection) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Optional.of(parseInputAvroSchemaFile(filename));
-  }
+    private static Schema generateAvroSchema(final JdbcExportArgs args, final Connection connection) throws SQLException {
+        final String dbUrl = connection.getMetaData().getURL();
+        final String avroDoc = args.avroDoc().orElseGet(() -> String.format("Generate schema from JDBC ResultSet from %s", dbUrl));
+        return JdbcAvroSchema.createSchemaByReadingOneRow(connection, args.queryBuilderArgs(), args.avroSchemaNamespace(), args.avroSchemaName(), avroDoc, args.useAvroLogicalTypes(), args.jdbcAvroOptions().arrayMode(), args.jdbcAvroOptions().nullableArrayItems());
+    }
 
-  public static Schema parseInputAvroSchemaFile(final String filename) throws IOException {
-    final MatchResult.Metadata m = FileSystems.matchSingleFileSpec(filename);
-    final InputStream inputStream = Channels.newInputStream(FileSystems.open(m.resourceId()));
+    public static Optional<Schema> parseOptionalInputAvroSchemaFile(final String filename) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return new Schema.Parser().parse(inputStream);
-  }
+    public static Schema parseInputAvroSchemaFile(final String filename) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

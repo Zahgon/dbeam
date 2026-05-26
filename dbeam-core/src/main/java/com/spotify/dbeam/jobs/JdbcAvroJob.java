@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.jobs;
 
 import com.google.common.base.Preconditions;
@@ -48,155 +47,100 @@ import org.slf4j.LoggerFactory;
 
 public class JdbcAvroJob {
 
-  private static Logger LOGGER = LoggerFactory.getLogger(JdbcAvroJob.class);
+    private static Logger LOGGER = LoggerFactory.getLogger(JdbcAvroJob.class);
 
-  private final PipelineOptions pipelineOptions;
-  private final Pipeline pipeline;
-  private final JdbcExportArgs jdbcExportArgs;
-  private final String output;
-  private final boolean dataOnly;
-  private final long minRows;
+    private final PipelineOptions pipelineOptions;
 
-  public JdbcAvroJob(
-      final PipelineOptions pipelineOptions,
-      final Pipeline pipeline,
-      final JdbcExportArgs jdbcExportArgs,
-      final String output,
-      final boolean dataOnly,
-      final long minRows) {
-    this.pipelineOptions = pipelineOptions;
-    this.pipeline = pipeline;
-    this.jdbcExportArgs = jdbcExportArgs;
-    this.output = output;
-    this.dataOnly = dataOnly;
-    this.minRows = minRows;
-    Preconditions.checkArgument(
-        this.output != null && this.output.length() > 0, "'output' must be defined");
-  }
+    private final Pipeline pipeline;
 
-  public static JdbcAvroJob create(final PipelineOptions pipelineOptions, final String output)
-      throws IOException, ClassNotFoundException {
-    // make sure pipeline.run() does not call waitUntilFinish
-    // instead we call with an explicit duration/exportTimeout configuration
-    pipelineOptions.as(DirectOptions.class).setBlockOnRun(false);
-    return new JdbcAvroJob(
-        pipelineOptions,
-        Pipeline.create(pipelineOptions),
-        JdbcExportArgsFactory.fromPipelineOptions(pipelineOptions),
-        output,
-        pipelineOptions.as(OutputOptions.class).getDataOnly(),
-        pipelineOptions.as(JdbcExportPipelineOptions.class).getMinRows());
-  }
+    private final JdbcExportArgs jdbcExportArgs;
 
-  public static JdbcAvroJob create(final PipelineOptions pipelineOptions)
-      throws IOException, ClassNotFoundException {
-    return create(pipelineOptions, pipelineOptions.as(OutputOptions.class).getOutput());
-  }
+    private final String output;
 
-  public static JdbcAvroJob create(final String[] cmdLineArgs)
-      throws IOException, ClassNotFoundException {
-    return create(buildPipelineOptions(cmdLineArgs));
-  }
+    private final boolean dataOnly;
 
-  public static PipelineOptions buildPipelineOptions(final String[] cmdLineArgs) {
-    PipelineOptionsFactory.register(JdbcExportPipelineOptions.class);
-    PipelineOptionsFactory.register(OutputOptions.class);
-    return PipelineOptionsFactory.fromArgs(cmdLineArgs).withValidation().create();
-  }
+    private final long minRows;
 
-  private void configureVersion() {
-    final String dbeamVersion = this.getClass().getPackage().getImplementationVersion();
-    LOGGER.info(
-        "{} {} version {}",
-        this.getClass().getPackage().getImplementationTitle(),
-        this.getClass().getSimpleName(),
-        dbeamVersion);
-    pipelineOptions.as(DBeamPipelineOptions.class).setDBeamVersion(dbeamVersion);
-  }
-
-  public void prepareExport() throws Exception {
-    configureVersion();
-    final List<String> queries;
-    final Schema generatedSchema;
-    try (Connection connection = jdbcExportArgs.createConnection()) {
-      generatedSchema = createSchema(connection);
-      queries = jdbcExportArgs.queryBuilderArgs().buildQueries(connection);
-
-      final String tableName = pipelineOptions.as(DBeamPipelineOptions.class).getTable();
-      JobNameConfiguration.configureJobName(
-          pipeline.getOptions(), connection.getCatalog(), tableName);
+    public JdbcAvroJob(final PipelineOptions pipelineOptions, final Pipeline pipeline, final JdbcExportArgs jdbcExportArgs, final String output, final boolean dataOnly, final long minRows) {
+        this.pipelineOptions = pipelineOptions;
+        this.pipeline = pipeline;
+        this.jdbcExportArgs = jdbcExportArgs;
+        this.output = output;
+        this.dataOnly = dataOnly;
+        this.minRows = minRows;
+        Preconditions.checkArgument(this.output != null && this.output.length() > 0, "'output' must be defined");
     }
-    if (!this.dataOnly) {
-      BeamHelper.saveStringOnSubPath(output, "/_AVRO_SCHEMA.avsc", generatedSchema.toString(true));
-      for (int i = 0; i < queries.size(); i++) {
-        BeamHelper.saveStringOnSubPath(
-            this.output, String.format("/_queries/query_%d.sql", i), queries.get(i));
-      }
+
+    public static JdbcAvroJob create(final PipelineOptions pipelineOptions, final String output) throws IOException, ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    LOGGER.info("Running queries: {}", queries.toString());
 
-    pipeline
-        .apply("JdbcQueries", Create.of(queries))
-        .apply(
-            "JdbcAvroSave",
-            JdbcAvroIO.createWrite(
-                output, ".avro", generatedSchema, jdbcExportArgs.jdbcAvroOptions()));
-  }
-
-  private Schema createSchema(final Connection connection) throws Exception {
-    if (this.jdbcExportArgs.inputAvroSchema().isPresent()) {
-      return this.jdbcExportArgs.inputAvroSchema().get();
-    } else {
-      return BeamJdbcAvroSchema.createSchema(this.pipeline, jdbcExportArgs, connection);
+    public static JdbcAvroJob create(final PipelineOptions pipelineOptions) throws IOException, ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public Pipeline getPipeline() {
-    return pipeline;
-  }
-
-  public JdbcExportArgs getJdbcExportArgs() {
-    return jdbcExportArgs;
-  }
-
-  public String getOutput() {
-    return output;
-  }
-
-  public PipelineOptions getPipelineOptions() {
-    return pipelineOptions;
-  }
-
-  private void checkMetrics(PipelineResult pipelineResult) throws FailedValidationException {
-    final Map<String, Long> metrics = MetricsHelper.getMetrics(pipelineResult);
-    if (!this.dataOnly) {
-      BeamHelper.saveMetrics(metrics, output);
+    public static JdbcAvroJob create(final String[] cmdLineArgs) throws IOException, ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    final Long recordCount = metrics.getOrDefault(JdbcAvroMetering.RECORD_COUNT_METRIC_NAME, 0L);
-    if (recordCount < this.minRows) {
-      throw new FailedValidationException(
-          String.format(
-              "Unexpected number of rows in the output: got %d, expecting at least %d",
-              recordCount, this.minRows));
+
+    public static PipelineOptions buildPipelineOptions(final String[] cmdLineArgs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public PipelineResult runAndWait() {
-    return BeamHelper.waitUntilDone(this.pipeline.run(), jdbcExportArgs.exportTimeout());
-  }
-
-  public PipelineResult runExport() throws Exception {
-    prepareExport();
-    final PipelineResult pipelineResult = runAndWait();
-    checkMetrics(pipelineResult);
-    return pipelineResult;
-  }
-
-  public static void main(String[] cmdLineArgs) {
-    try {
-      JdbcAvroJob.create(cmdLineArgs).runExport();
-    } catch (Exception e) {
-      ExceptionHandling.handleException(e);
+    private void configureVersion() {
+        final String dbeamVersion = this.getClass().getPackage().getImplementationVersion();
+        LOGGER.info("{} {} version {}", this.getClass().getPackage().getImplementationTitle(), this.getClass().getSimpleName(), dbeamVersion);
+        pipelineOptions.as(DBeamPipelineOptions.class).setDBeamVersion(dbeamVersion);
     }
-  }
+
+    public void prepareExport() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Schema createSchema(final Connection connection) throws Exception {
+        if (this.jdbcExportArgs.inputAvroSchema().isPresent()) {
+            return this.jdbcExportArgs.inputAvroSchema().get();
+        } else {
+            return BeamJdbcAvroSchema.createSchema(this.pipeline, jdbcExportArgs, connection);
+        }
+    }
+
+    public Pipeline getPipeline() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JdbcExportArgs getJdbcExportArgs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PipelineOptions getPipelineOptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void checkMetrics(PipelineResult pipelineResult) throws FailedValidationException {
+        final Map<String, Long> metrics = MetricsHelper.getMetrics(pipelineResult);
+        if (!this.dataOnly) {
+            BeamHelper.saveMetrics(metrics, output);
+        }
+        final Long recordCount = metrics.getOrDefault(JdbcAvroMetering.RECORD_COUNT_METRIC_NAME, 0L);
+        if (recordCount < this.minRows) {
+            throw new FailedValidationException(String.format("Unexpected number of rows in the output: got %d, expecting at least %d", recordCount, this.minRows));
+        }
+    }
+
+    public PipelineResult runAndWait() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PipelineResult runExport() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void main(String[] cmdLineArgs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

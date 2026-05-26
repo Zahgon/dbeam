@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.beam;
 
 import java.util.Collections;
@@ -37,63 +36,35 @@ import org.apache.beam.sdk.metrics.MetricsFilter;
 
 public class MetricsHelper {
 
-  private static final Function<MetricResult<GaugeResult>, GaugeResult> GET_COMMITTED_GAUGE =
-      metricResult -> {
+    private static final Function<MetricResult<GaugeResult>, GaugeResult> GET_COMMITTED_GAUGE = metricResult -> {
         try {
-          return metricResult.getCommitted();
+            return metricResult.getCommitted();
         } catch (UnsupportedOperationException e) {
-          return GaugeResult.empty();
+            return GaugeResult.empty();
         }
-      };
+    };
 
-  public static final ToLongFunction<MetricResult<Long>> GET_COMMITTED_COUNTER =
-      metricResult -> {
+    public static final ToLongFunction<MetricResult<Long>> GET_COMMITTED_COUNTER = metricResult -> {
         try {
-          return metricResult.getCommitted();
+            return metricResult.getCommitted();
         } catch (UnsupportedOperationException e) {
-          return 0L;
+            return 0L;
         }
-      };
+    };
 
-  public static Map<String, Long> getMetrics(final PipelineResult result) {
-    final MetricQueryResults metricQueryResults =
-        result.metrics().queryMetrics(MetricsFilter.builder().build());
-
-    final Map<String, Long> gauges =
-        StreamSupport.stream(metricQueryResults.getGauges().spliterator(), false)
-            .collect(
-                Collectors.groupingBy(
-                    MetricResult::getName,
-                    Collectors.reducing(
-                        GaugeResult.empty(),
-                        GET_COMMITTED_GAUGE,
-                        BinaryOperator.maxBy(Comparator.comparing(GaugeResult::getTimestamp)))))
-            .entrySet()
-            .stream()
-            .collect(Collectors.toMap(e -> e.getKey().getName(), e -> e.getValue().getValue()));
-
-    final Map<String, Long> counters =
-        StreamSupport.stream(metricQueryResults.getCounters().spliterator(), false)
-            .collect(
-                Collectors.groupingBy(
-                    m -> m.getName().getName(), Collectors.summingLong(GET_COMMITTED_COUNTER)));
-    Map<String, Long> ret = new HashMap<>();
-    ret.putAll(gauges);
-    ret.putAll(counters);
-    addCalculatedMetrics(counters, ret);
-    return Collections.unmodifiableMap(ret);
-  }
-
-  private static void addCalculatedMetrics(
-      final Map<String, Long> counters, final Map<String, Long> ret) {
-    // calculate and add KBps
-    final Long writeElapsedMs = counters.get("writeElapsedMs");
-    final Long kbps;
-    if (writeElapsedMs != null && writeElapsedMs > 0) {
-      kbps = counters.get("bytesWritten") / writeElapsedMs;
-    } else {
-      kbps = -1L;
+    public static Map<String, Long> getMetrics(final PipelineResult result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ret.put("KbWritePerSec", kbps);
-  }
+
+    private static void addCalculatedMetrics(final Map<String, Long> counters, final Map<String, Long> ret) {
+        // calculate and add KBps
+        final Long writeElapsedMs = counters.get("writeElapsedMs");
+        final Long kbps;
+        if (writeElapsedMs != null && writeElapsedMs > 0) {
+            kbps = counters.get("bytesWritten") / writeElapsedMs;
+        } else {
+            kbps = -1L;
+        }
+        ret.put("KbWritePerSec", kbps);
+    }
 }

@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.jobs;
 
 import com.google.common.collect.ImmutableMap;
@@ -30,31 +29,26 @@ import org.slf4j.LoggerFactory;
 
 public class ExceptionHandling {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionHandling.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionHandling.class);
 
-  private static final Map<Class<? extends Throwable>, Integer> EXIT_CODES;
+    private static final Map<Class<? extends Throwable>, Integer> EXIT_CODES;
 
-  static {
-    ImmutableMap.Builder<Class<? extends Throwable>, Integer> builder = ImmutableMap.builder();
-    builder.put(NotReadyException.class, 20);
-    builder.put(IOException.class, 41);
-    builder.put(IllegalArgumentException.class, 43);
-    builder.put(SQLException.class, 45);
-    builder.put(Pipeline.PipelineExecutionException.class, 47);
-    builder.put(FailedValidationException.class, 50);
-    EXIT_CODES = builder.build();
-  }
+    static {
+        ImmutableMap.Builder<Class<? extends Throwable>, Integer> builder = ImmutableMap.builder();
+        builder.put(NotReadyException.class, 20);
+        builder.put(IOException.class, 41);
+        builder.put(IllegalArgumentException.class, 43);
+        builder.put(SQLException.class, 45);
+        builder.put(Pipeline.PipelineExecutionException.class, 47);
+        builder.put(FailedValidationException.class, 50);
+        EXIT_CODES = builder.build();
+    }
 
-  public static void handleException(final Throwable e) {
-    LOGGER.error("Failure: ", e);
-    System.exit(exitCode(e));
-  }
+    public static void handleException(final Throwable e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Integer exitCode(final Throwable e) {
-    return EXIT_CODES.entrySet().stream()
-        .filter(entry -> entry.getKey().isInstance(e))
-        .map(Map.Entry::getValue)
-        .findFirst()
-        .orElse(49);
-  }
+    static Integer exitCode(final Throwable e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

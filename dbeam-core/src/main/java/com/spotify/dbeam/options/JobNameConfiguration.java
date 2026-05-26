@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.options;
 
 import com.google.common.base.Strings;
@@ -31,29 +30,13 @@ import org.slf4j.LoggerFactory;
 
 public class JobNameConfiguration {
 
-  private static Logger LOGGER = LoggerFactory.getLogger(JobNameConfiguration.class);
+    private static Logger LOGGER = LoggerFactory.getLogger(JobNameConfiguration.class);
 
-  private static String normalizeString(final String str) {
-    return str.toLowerCase().replaceAll("[^a-z0-9]", "");
-  }
+    private static String normalizeString(final String str) {
+        return str.toLowerCase().replaceAll("[^a-z0-9]", "");
+    }
 
-  public static void configureJobName(final PipelineOptions options, final String... parts) {
-    try {
-      options.as(ApplicationNameOptions.class).setAppName("JdbcAvroJob");
-    } catch (Exception e) {
-      LOGGER.warn("Unable to configure ApplicationName", e);
+    public static void configureJobName(final PipelineOptions options, final String... parts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (options.getJobName() == null || "auto".equals(options.getJobName())) {
-      final String randomPart = Integer.toHexString(ThreadLocalRandom.current().nextInt());
-      final String jobName =
-          String.format(
-              "dbeam-%s-%s",
-              Arrays.stream(parts)
-                  .filter(p -> !Strings.isNullOrEmpty(p))
-                  .map(JobNameConfiguration::normalizeString)
-                  .collect(Collectors.joining("-")),
-              randomPart);
-      options.setJobName(jobName);
-    }
-  }
 }

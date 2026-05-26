@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.args;
 
 import com.google.common.base.Preconditions;
@@ -27,23 +26,11 @@ import java.util.stream.Collectors;
 
 public class JdbcConnectionUtil {
 
-  private static Map<String, String> driverMapping =
-      ImmutableMap.of(
-          "postgresql", "org.postgresql.Driver",
-          "mysql", "com.mysql.cj.jdbc.Driver",
-          "mariadb", "org.mariadb.jdbc.Driver",
-          "h2", "org.h2.Driver");
+    private static Map<String, String> driverMapping = ImmutableMap.of("postgresql", "org.postgresql.Driver", "mysql", "com.mysql.cj.jdbc.Driver", "mariadb", "org.mariadb.jdbc.Driver", "h2", "org.h2.Driver");
 
-  private static String driverPrefixes =
-      driverMapping.keySet().stream().map(k -> "jdbc:" + k).collect(Collectors.joining(", "));
+    private static String driverPrefixes = driverMapping.keySet().stream().map(k -> "jdbc:" + k).collect(Collectors.joining(", "));
 
-  public static String getDriverClass(final String url) throws ClassNotFoundException {
-    final String[] parts = url.split(":", 3);
-    Preconditions.checkArgument(
-        parts.length > 1 && "jdbc".equals(parts[0]) && driverMapping.containsKey(parts[1]),
-        "Invalid jdbc connection URL: %s. Expected one of %s as prefix.",
-        url,
-        driverPrefixes);
-    return Class.forName(driverMapping.get(parts[1])).getCanonicalName();
-  }
+    public static String getDriverClass(final String url) throws ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

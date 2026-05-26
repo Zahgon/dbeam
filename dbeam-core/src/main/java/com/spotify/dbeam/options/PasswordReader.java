@@ -17,7 +17,6 @@
  * limitations under the License.
  * -/-/-
  */
-
 package com.spotify.dbeam.options;
 
 import com.spotify.dbeam.beam.BeamHelper;
@@ -29,28 +28,17 @@ import org.slf4j.LoggerFactory;
 
 class PasswordReader {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(PasswordReader.class);
-  private final KmsDecrypter kmsDecrypter;
+    private static final Logger LOGGER = LoggerFactory.getLogger(PasswordReader.class);
 
-  PasswordReader(KmsDecrypter kmsDecrypter) {
-    this.kmsDecrypter = kmsDecrypter;
-  }
+    private final KmsDecrypter kmsDecrypter;
 
-  static final PasswordReader INSTANCE = new PasswordReader(KmsDecrypter.decrypter().build());
-
-  Optional<String> readPassword(final DBeamPipelineOptions options) throws IOException {
-    FileSystems.setDefaultPipelineOptions(options);
-    if (options.getPasswordFileKmsEncrypted() != null) {
-      LOGGER.info("Decrypting password using KMS...");
-      return Optional.of(
-          kmsDecrypter
-              .decrypt(BeamHelper.readFromFile(options.getPasswordFileKmsEncrypted()))
-              .trim());
-    } else if (options.getPasswordFile() != null) {
-      LOGGER.info("Reading password from file: {}", options.getPasswordFile());
-      return Optional.of(BeamHelper.readFromFile(options.getPasswordFile()));
-    } else {
-      return Optional.ofNullable(options.getPassword());
+    PasswordReader(KmsDecrypter kmsDecrypter) {
+        this.kmsDecrypter = kmsDecrypter;
     }
-  }
+
+    static final PasswordReader INSTANCE = new PasswordReader(KmsDecrypter.decrypter().build());
+
+    Optional<String> readPassword(final DBeamPipelineOptions options) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
